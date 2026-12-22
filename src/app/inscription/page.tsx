@@ -1,0 +1,11 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { createClient } from "@/lib/supabase";
+import { ArrowLeft, Zap } from "lucide-react";
+
+export default function Inscription() {
+ const [message,setMessage]=useState(""); const [busy,setBusy]=useState(false);
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setMessage("");const fd=new FormData(e.currentTarget);const email=String(fd.get("email"));const password=String(fd.get("password"));const pseudo=String(fd.get("pseudo"));const supabase=createClient();if(!supabase){setMessage("La connexion à Supabase n'est pas encore configurée. Consulte le guide de mise en ligne.");return;}setBusy(true);const {error}=await supabase.auth.signUp({email,password,options:{data:{username:pseudo}}});setBusy(false);setMessage(error?error.message:"Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.");}
+ return <main><header className="topbar"><Link href="/" className="brand"><span className="brand-mark"><Zap size={20}/></span>RIDING <b>FRIENDS</b></Link><Link href="/" className="button button-outline small"><ArrowLeft size={14}/> Accueil</Link></header><section className="simple-page"><div className="section-kicker">REJOINS LE MOUVEMENT</div><h1>Crée ton <span>compte.</span></h1><p>Quelques informations pour rejoindre la communauté Riding Friends.</p><form className="panel" onSubmit={submit}><div className="form-grid"><label className="field">Ton pseudo<input name="pseudo" required minLength={2} placeholder="Ex. Rider33"/></label><label className="field">Ton adresse e-mail<input name="email" type="email" required placeholder="toi@exemple.fr"/></label><label className="field full">Mot de passe<input name="password" type="password" required minLength={8} placeholder="8 caractères minimum"/></label></div><p className="notice">En créant ton compte, tu acceptes les règles de la communauté. La géolocalisation n'est jamais activée automatiquement.</p><button className="button button-green" disabled={busy}>{busy?"Création…":"Créer mon compte"}</button>{message&&<p className="notice" role="status">{message}</p>}<p style={{fontSize:12,color:"#9aa99f"}}>Déjà membre ? <Link href="/connexion" style={{color:"#42f58a"}}>Se connecter</Link></p></form></section></main>;
+}
